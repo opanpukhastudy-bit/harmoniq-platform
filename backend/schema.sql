@@ -1,0 +1,14 @@
+PRAGMA foreign_keys=ON;
+PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS users(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL CHECK(length(name) BETWEEN 2 AND 32),
+ email TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK(length(email)<=64), password TEXT, avatar TEXT);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user INTEGER REFERENCES users(id), expires INTEGER);
+CREATE TABLE IF NOT EXISTS articles(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, author INTEGER NOT NULL REFERENCES users(id),
+ title TEXT NOT NULL CHECK(length(title) BETWEEN 3 AND 48),
+ body TEXT NOT NULL CHECK(length(body) BETWEEN 100 AND 4000), image TEXT NOT NULL, date TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS by_author ON articles(author,date);
+CREATE TABLE IF NOT EXISTS bookmarks(user INTEGER REFERENCES users(id), article INTEGER REFERENCES articles(id) ON DELETE CASCADE, PRIMARY KEY(user,article));
+CREATE INDEX IF NOT EXISTS by_article ON bookmarks(article);
+CREATE TABLE IF NOT EXISTS subscriptions(user INTEGER REFERENCES users(id), author INTEGER REFERENCES users(id), PRIMARY KEY(user,author), CHECK(user<>author));

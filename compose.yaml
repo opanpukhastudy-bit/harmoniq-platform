@@ -1,0 +1,11 @@
+services:
+    harmoniq:
+        build: .
+        ports: ['127.0.0.1:3001:3001']
+        environment:
+            ORIGIN: ${ORIGIN:-http://localhost:3001}
+            SEED: ${SEED:-1}
+        volumes:
+            - content:/app/data
+volumes:
+    content:

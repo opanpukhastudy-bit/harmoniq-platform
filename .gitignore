@@ -1,0 +1,38 @@
+cat >> .gitignore <<'EOF'
+
+# Dependencies
+node_modules/
+
+# Build
+dist/
+build/
+coverage/
+
+# Local database
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+.venv/
+
+# Logs
+*.log
+EOF
+# Migration tools
+/project/
+/base.sha256
+/readme.sha256
+/prepare.sh
+/GUIDE.md
