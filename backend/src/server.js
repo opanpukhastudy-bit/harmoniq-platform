@@ -102,6 +102,18 @@ const api = express.Router();
 
 app.use('/api', api);
 
+api.get('/health', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+
+    try {
+        one('SELECT id FROM users LIMIT 1');
+    } catch {
+        return res.status(503).json({ status: 'unavailable' });
+    }
+
+    res.json({ status: 'ok' });
+});
+
 api.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
 
