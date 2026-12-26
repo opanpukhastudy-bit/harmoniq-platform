@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 
 process.env.NODE_ENV = 'test';
+process.env.ORIGIN = 'https://harmoniq.example';
 process.env.SEED = '1';
 process.env.DATA_DIR = mkdtempSync(tmpdir() + '/harmoniq-');
 
@@ -93,6 +94,36 @@ test('Guest access, sorting, filters and pagination', async () => {
     for (const path of ['articles/888', 'authors/999', 'unknown']) {
         await get(path, 'GET', 404);
     }
+});
+
+test('Registration checks Origin and sets secure session cookies for HTTPS', async () => {
+    const url = 'http://127.0.0.1:' + server.address().port + '/api/register';
+
+    function register(origin) {
+        const body = new FormData();
+
+        body.set('name', 'Origin Test');
+        body.set('email', 'origin@example.org');
+        body.set('password', 'example123');
+
+        return fetch(url, { method: 'POST', headers: { Origin: origin }, body });
+    }
+
+    const denied = await register('https://other.example');
+
+    assert.equal(denied.status, 403);
+    assert.equal(denied.headers.has('set-cookie'), false);
+
+    const accepted = await register(process.env.ORIGIN);
+
+    assert.equal(accepted.status, 201);
+    assert.equal(accepted.headers.get('access-control-allow-origin'), process.env.ORIGIN);
+
+    const cookie = accepted.headers.get('set-cookie');
+
+    assert.match(cookie, /^sid=/);
+    assert.match(cookie, /; Secure(?:;|$)/i);
+    assert.match(cookie, /; HttpOnly(?:;|$)/i);
 });
 
 test('Validation and image restrictions', async () => {
