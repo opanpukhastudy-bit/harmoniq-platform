@@ -1,4 +1,15 @@
-const paths = {};
+const paths = {
+    '/health': {
+        get: {
+            summary: 'Check API and SQLite availability',
+            security: [],
+            responses: {
+                200: { description: 'Database is readable' },
+                503: { description: 'Database unavailable' },
+            },
+        },
+    },
+};
 const str = (minLength, maxLength) => ({
     type: 'string',
     minLength,

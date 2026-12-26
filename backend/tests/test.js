@@ -180,3 +180,7 @@ test('Publish, ownership, bookmarks, subscriptions and cascade', async () => {
     await a(url, 'DELETE', 204);
     assert.equal((await b('saved')).total, 0);
 });
+
+test('Public health endpoint checks database access', async () => {
+    assert.deepEqual(await client()('health'), { status: 'ok' });
+});
